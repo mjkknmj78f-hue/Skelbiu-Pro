@@ -21,24 +21,37 @@ function negotiationScore(listing) {
     else if (days > 14) { score += 1; signals.push(`${days}d on market`); }
   }
 
-  if (listing.urgentKeywords && listing.urgentKeywords.length > 0) {
+  if (listing.urgentKeywords?.length > 0) {
     score += 2;
-    signals.push('Urgent keywords');
+    signals.push(`Urgent language (${listing.urgentKeywords.length} phrase${listing.urgentKeywords.length > 1 ? 's' : ''})`);
   }
 
-  if (listing.priceHistory && listing.priceHistory.length > 0) {
+  if (listing.priceHistory?.length > 0) {
     score += 2;
-    signals.push('Price reduced');
+    const latestPct = listing.priceHistory[listing.priceHistory.length - 1].pct;
+    signals.push(latestPct ? `↓ ${latestPct}% price drop` : 'Price reduced');
+    if (latestPct >= 5) { score += 1; signals.push('Significant reduction ≥5%'); }
+    if (listing.priceHistory.length >= 2) { score += 1; signals.push(`${listing.priceHistory.length} separate drops`); }
+  }
+
+  if (listing.viewCount >= 500 && days > 30) {
+    score += 1;
+    signals.push(`${(listing.viewCount / 1000).toFixed(1)}K views, still unsold`);
   }
 
   if (listing.reposted) {
     score += 1;
-    signals.push('Re-posted');
+    signals.push('Listing re-posted');
+  }
+
+  if (listing.favouriteCount >= 20 && days > 30) {
+    score += 1;
+    signals.push(`${listing.favouriteCount} people saved it, still unsold`);
   }
 
   let emoji, label;
-  if (score >= 5)      { emoji = '🟢'; label = 'Strong position'; }
-  else if (score >= 2) { emoji = '🟡'; label = 'Some leverage'; }
+  if (score >= 6)      { emoji = '🟢'; label = 'Strong position'; }
+  else if (score >= 3) { emoji = '🟡'; label = 'Some leverage'; }
   else                 { emoji = '🔴'; label = 'Limited leverage'; }
 
   return { emoji, label, score, signals };
@@ -110,17 +123,25 @@ function buildCard(listing, onRemove) {
   const parts = [];
   if (listing.location) parts.push(listing.location);
   if (listing.area) parts.push(listing.area);
+  if (listing.pricePerSqm) parts.push(`€${listing.pricePerSqm.toLocaleString('en-GB')}/m²`);
   const days = daysOnMarket(listing);
   if (days !== null) parts.push(`~${days}d on market`);
+  if (listing.viewCount) parts.push(`${listing.viewCount >= 1000 ? (listing.viewCount/1000).toFixed(1)+'K' : listing.viewCount} views`);
+  if (listing.favouriteCount) parts.push(`${listing.favouriteCount} saved`);
   meta.textContent = parts.join(' · ');
   body.appendChild(meta);
 
-  // Score badge
+  // Score badge + signal list
   const badge = document.createElement('div');
   badge.className = 'score-badge';
-  badge.title = signals.join(', ') || 'No strong signals';
   badge.textContent = `${emoji} ${label}`;
   body.appendChild(badge);
+  if (signals.length) {
+    const sigList = document.createElement('div');
+    sigList.className = 'card-signals';
+    sigList.textContent = signals.join(' · ');
+    body.appendChild(sigList);
+  }
 
   // Re-post badge
   if (listing.reposted) {

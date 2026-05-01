@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Skelbiu Pro",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "update_url": "https://mjkknmj78f-hue.github.io/Skelbiu-Pro/updates.xml",
   "description": "Translate skelbiu.lt from Lithuanian to English and track property listings.",
   "permissions": [
@@ -11,6 +11,8 @@
   "host_permissions": [
     "https://www.skelbiu.lt/*",
     "https://skelbiu.lt/*",
+    "https://www.aruodas.lt/*",
+    "https://aruodas.lt/*",
     "https://translate.googleapis.com/*"
   ],
   "background": {
@@ -18,7 +20,12 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.skelbiu.lt/*", "https://skelbiu.lt/*"],
+      "matches": [
+        "https://www.skelbiu.lt/*",
+        "https://skelbiu.lt/*",
+        "https://www.aruodas.lt/*",
+        "https://aruodas.lt/*"
+      ],
       "js": ["content.js"],
       "css": ["content.css"],
       "run_at": "document_idle"
@@ -42,7 +49,12 @@
   "web_accessible_resources": [
     {
       "resources": ["pages/*", "icons/*"],
-      "matches": ["https://www.skelbiu.lt/*", "https://skelbiu.lt/*"]
+      "matches": [
+        "https://www.skelbiu.lt/*",
+        "https://skelbiu.lt/*",
+        "https://www.aruodas.lt/*",
+        "https://aruodas.lt/*"
+      ]
     }
   ]
 }
