@@ -1,0 +1,55 @@
+name: Build & Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version from manifest
+        id: ver
+        run: |
+          VERSION=$(jq -r '.version' skelbiu-tracker/manifest.json)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Building version $VERSION"
+
+      - name: Zip extension
+        run: |
+          cd skelbiu-tracker
+          zip -r ../skelbiu-tracker.zip . -x "*.DS_Store"
+
+      - name: Stamp version into updates.xml
+        run: |
+          sed -i "s/version='[0-9.]*'/version='${{ steps.ver.outputs.version }}'/" updates.xml
+
+      - name: Prepare Pages output
+        run: |
+          mkdir -p _site
+          cp skelbiu-tracker.zip _site/
+          cp updates.xml _site/
+          cat > _site/index.html << 'EOF'
+          <!DOCTYPE html>
+          <html>
+          <head><meta charset="UTF-8"><title>Skelbiu Pro</title></head>
+          <body style="font-family:system-ui;max-width:600px;margin:60px auto;padding:0 20px">
+            <h1>🏠 Skelbiu Pro</h1>
+            <p>Chrome extension for tracking Lithuanian property listings on skelbiu.lt.</p>
+            <p><strong>Version:</strong> ${{ steps.ver.outputs.version }}</p>
+            <p><a href="skelbiu-tracker.zip">Download latest zip</a></p>
+          </body>
+          </html>
+          EOF
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          force_orphan: true

@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "Skelbiu Pro",
   "version": "3.1.0",
+  "update_url": "https://mjkknmj78f-hue.github.io/Skelbiu-Pro/updates.xml",
   "description": "Translate skelbiu.lt from Lithuanian to English and track property listings.",
   "permissions": [
     "storage",

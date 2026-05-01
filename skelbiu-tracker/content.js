@@ -99,6 +99,16 @@ function scrapeListing() {
     });
   }
 
+  // Detect skelbiu's built-in price-drop indicator, e.g. "↓ 3,1% sumažėjo"
+  // Scrape it now — once translation runs the Lithuanian text will be gone.
+  const priceHistory = [];
+  const dropMatch = document.body.innerText.match(/(\d+[,.]?\d*)\s*%\s*sumažėjo/i);
+  if (dropMatch && price) {
+    const pct = parseFloat(dropMatch[1].replace(',', '.')) / 100;
+    const originalPrice = Math.round(price / (1 - pct));
+    priceHistory.push({ price: originalPrice, date: Date.now() });
+  }
+
   return {
     id: getListingId(),
     url: location.href,
@@ -111,7 +121,7 @@ function scrapeListing() {
     daysOnMarketAtSave: _pageCache.daysOnMarket,
     urgentKeywords: _pageCache.urgentKeywords,
     savedAt: Date.now(),
-    priceHistory: [],
+    priceHistory,
     lastChecked: Date.now(),
     reposted: false
   };
