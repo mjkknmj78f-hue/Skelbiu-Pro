@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skelbiu Pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      width: 240px;
+      background: #fff;
+      color: #111;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      background: #2563eb;
+      color: #fff;
+    }
+
+    header h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    header .version {
+      margin-left: auto;
+      font-size: 10px;
+      opacity: 0.75;
+    }
+
+    .section { padding: 12px 14px; border-bottom: 1px solid #f0f0f0; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toggle-label { font-weight: 600; }
+    .toggle-sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+
+    /* Toggle switch */
+    .switch { position: relative; display: inline-block; width: 40px; height: 22px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #d1d5db; border-radius: 22px;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      height: 16px; width: 16px;
+      left: 3px; bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    input:checked + .slider { background: #2563eb; }
+    input:checked + .slider::before { transform: translateX(18px); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .stat-num { font-size: 22px; font-weight: 700; color: #2563eb; }
+    .stat-lbl { font-size: 10px; color: #6b7280; margin-top: 2px; }
+
+    .btn-dash {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .btn-dash:hover { background: #1d4ed8; }
+
+    .btn-check {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: none;
+      border-top: 1px solid #e0f2fe;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-check:hover { background: #e0f2fe; }
+    .btn-check:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>
+    <span style="font-size:18px">🏠</span>
+    <h1>Skelbiu Pro</h1>
+    <span class="version" id="version"></span>
+  </header>
+
+  <div class="section">
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Translation</div>
+        <div class="toggle-sub" id="translation-sub">Lithuanian → English</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="translate-toggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num" id="stat-saved">0</div>
+        <div class="stat-lbl">Saved</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-drops">0</div>
+        <div class="stat-lbl">Price drops</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-dash" id="btn-dashboard">Open Dashboard →</button>
+  <button class="btn-check" id="btn-check">Check prices now</button>
+
+  <script src="popup.js"></script>
+</body>
+</html>
